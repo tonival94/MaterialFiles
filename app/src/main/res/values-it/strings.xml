@@ -758,4 +758,5 @@
     </plurals>
     <string name="settings_import_servers_error">Questo file non è un’esportazione di server</string>
     <string name="trash_moved_to_trash">Spostato nel cestino</string>
+    <string name="settings_trash_title">Cestino</string>
 </resources>
