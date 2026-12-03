@@ -322,6 +322,7 @@
     <string name="file_list_action_sort_by_type">Tipo</string>
     <string name="file_list_action_sort_by_size">Dimensione</string>
     <string name="file_list_action_sort_by_last_modified">Ultima modifica</string>
+    <string name="file_list_action_sort_by_deletion_date">Data di eliminazione</string>
     <string name="file_list_action_sort_order_ascending">Crescente</string>
     <string name="file_list_action_sort_directories_first">Prima le cartelle</string>
     <string name="file_list_action_view_sort_path_specific">Solo per questa cartella</string>
@@ -757,4 +758,11 @@
     </plurals>
     <string name="settings_import_servers_error">Questo file non è un’esportazione di server</string>
     <string name="trash_moved_to_trash">Spostato nel cestino</string>
+    <string name="settings_trash_title">Cestino</string>
+    <plurals name="trash_days_until_deletion_format">
+        <item quantity="one">Eliminato tra %1$d giorno</item>
+        <item quantity="many">Eliminato tra %1$d giorni</item>
+        <item quantity="other">Eliminato tra %1$d giorni</item>
+    </plurals>
+    <string name="trash_deleted_today">Eliminato oggi</string>
 </resources>

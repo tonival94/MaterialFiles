@@ -9,6 +9,7 @@ import android.os.Parcelable
 import kotlinx.parcelize.Parcelize
 import me.zhanghai.android.files.compat.reversedCompat
 import me.zhanghai.android.files.file.FileItem
+import me.zhanghai.android.files.trash.Trash
 
 @Parcelize
 data class FileSortOptions(
@@ -30,6 +31,9 @@ data class FileSortOptions(
             By.SIZE -> comparator = compareBy<FileItem> { it.attributes.size() }.then(comparator)
             By.LAST_MODIFIED ->
                 comparator = compareBy<FileItem> { it.attributes.lastModifiedTime() }
+                    .then(comparator)
+            By.DELETION_DATE ->
+                comparator = compareBy<FileItem> { Trash.getLoadedDeletionDate(it.path) }
                     .then(comparator)
         }
         when (order) {
@@ -53,7 +57,9 @@ data class FileSortOptions(
         NAME,
         TYPE,
         SIZE,
-        LAST_MODIFIED
+        LAST_MODIFIED,
+        // Only offered in the trash.
+        DELETION_DATE
     }
 
     enum class Order {

@@ -296,6 +296,7 @@
     <string name="file_list_action_sort_by_type">Type</string>
     <string name="file_list_action_sort_by_size">Size</string>
     <string name="file_list_action_sort_by_last_modified">Last modified</string>
+    <string name="file_list_action_sort_by_deletion_date">Date deleted</string>
     <string name="file_list_action_sort_order_ascending">Ascending</string>
     <string name="file_list_action_sort_directories_first">Folders first</string>
     <string name="file_list_action_view_sort_path_specific">Only for this folder</string>
@@ -878,4 +879,10 @@
     </plurals>
     <string name="settings_import_servers_error">This file isn’t a server export</string>
     <string name="trash_moved_to_trash">Moved to trash</string>
+    <string name="settings_trash_title">Trash</string>
+    <plurals name="trash_days_until_deletion_format">
+        <item quantity="one">Deleted in %1$d day</item>
+        <item quantity="other">Deleted in %1$d days</item>
+    </plurals>
+    <string name="trash_deleted_today">Deleted today</string>
 </resources>
