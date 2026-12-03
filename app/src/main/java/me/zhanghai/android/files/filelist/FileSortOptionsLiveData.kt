@@ -13,17 +13,21 @@ import me.zhanghai.android.files.filelist.FileSortOptions.Order
 import me.zhanghai.android.files.settings.PathSettings
 import me.zhanghai.android.files.settings.SettingLiveData
 import me.zhanghai.android.files.settings.Settings
+import me.zhanghai.android.files.trash.Trash
 import me.zhanghai.android.files.util.valueCompat
 
 class FileSortOptionsLiveData(pathLiveData: LiveData<Path>) : MediatorLiveData<FileSortOptions>() {
     private lateinit var pathSortOptionsLiveData: SettingLiveData<FileSortOptions?>
+    private var isTrash = false
 
     private fun loadValue() {
         if (!this::pathSortOptionsLiveData.isInitialized) {
             // Not yet initialized.
             return
         }
-        val value = pathSortOptionsLiveData.value ?: Settings.FILE_LIST_SORT_OPTIONS.valueCompat
+        val value = pathSortOptionsLiveData.value
+            // The trash shows the most recently deleted files first, unless sorted otherwise.
+            ?: if (isTrash) TRASH_DEFAULT_SORT_OPTIONS else Settings.FILE_LIST_SORT_OPTIONS.valueCompat
         if (this.value != value) {
             this.value = value
         }
@@ -42,7 +46,9 @@ class FileSortOptionsLiveData(pathLiveData: LiveData<Path>) : MediatorLiveData<F
     }
 
     private fun putValue(value: FileSortOptions) {
-        if (pathSortOptionsLiveData.value != null) {
+        // Sorting in the trash is always specific to it, so that sorting by deletion date never
+        // applies to other directories.
+        if (isTrash || pathSortOptionsLiveData.value != null) {
             pathSortOptionsLiveData.putValue(value)
         } else {
             Settings.FILE_LIST_SORT_OPTIONS.putValue(value)
@@ -55,8 +61,14 @@ class FileSortOptionsLiveData(pathLiveData: LiveData<Path>) : MediatorLiveData<F
             if (this::pathSortOptionsLiveData.isInitialized) {
                 removeSource(pathSortOptionsLiveData)
             }
+            isTrash = path == Trash.filesDirectory
             pathSortOptionsLiveData = PathSettings.getFileListSortOptions(path)
             addSource(pathSortOptionsLiveData) { loadValue() }
         }
+    }
+
+    companion object {
+        private val TRASH_DEFAULT_SORT_OPTIONS =
+            FileSortOptions(By.DELETION_DATE, Order.DESCENDING, false)
     }
 }

@@ -6,6 +6,9 @@
 package me.zhanghai.android.files.trash
 
 import android.os.Environment
+import java.time.LocalDate
+import java.time.temporal.ChronoUnit
+import java.util.concurrent.ConcurrentHashMap
 import java8.nio.file.FileAlreadyExistsException
 import java8.nio.file.LinkOption
 import java8.nio.file.Path
@@ -158,6 +161,35 @@ object Trash {
 
     val defaultRestoreDirectory: Path
         get() = storageRoot
+
+    // Deletion dates of trashed items, loaded in the background when the trash is listed, so that
+    // the file list can sort by them and show them without doing I/O.
+    private val deletionDates = ConcurrentHashMap<Path, LocalDateTime>()
+
+    /** Loads the deletion dates of [items]. Does I/O, so it must not be called on the main thread. */
+    fun loadDeletionDates(items: List<Path>) {
+        deletionDates.clear()
+        for (item in items) {
+            readInfo(item)?.deletionDate?.let { deletionDates[item] = it }
+        }
+    }
+
+    /** Returns the deletion date of a trashed item, if loaded by [loadDeletionDates]. */
+    fun getLoadedDeletionDate(trashedPath: Path): LocalDateTime? = deletionDates[trashedPath]
+
+    /**
+     * Returns in how many days a trashed item will be deleted automatically, or `null` if it won't
+     * be (no automatic deletion, or unknown deletion date).
+     */
+    fun getDaysUntilAutomaticDeletion(trashedPath: Path): Long? {
+        val retentionDays = Settings.TRASH_RETENTION_DAYS.valueCompat
+        if (retentionDays <= 0) {
+            return null
+        }
+        val deletionDate = deletionDates[trashedPath] ?: return null
+        val expiryDate = deletionDate.toLocalDate().plusDays(retentionDays.toLong())
+        return ChronoUnit.DAYS.between(LocalDate.now(), expiryDate).coerceAtLeast(0)
+    }
 
     /** Removes the record of a trashed item, e.g. after a failed move or a restore. */
     fun abandon(trashedPath: Path) {

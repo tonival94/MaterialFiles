@@ -19,6 +19,7 @@ import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
 import coil.dispose
 import coil.load
+import java.time.ZoneId
 import java.util.concurrent.Executors
 import java8.nio.file.Files
 import java8.nio.file.Path
@@ -585,6 +586,10 @@ class FileListAdapter(
             FileSortOptions.By.SIZE -> file.attributes.fileSize.formatHumanReadable(view.context)
             FileSortOptions.By.LAST_MODIFIED ->
                 file.attributes.lastModifiedTime().toInstant().formatShort(view.context)
+            FileSortOptions.By.DELETION_DATE ->
+                Trash.getLoadedDeletionDate(file.path)
+                    ?.atZone(ZoneId.systemDefault())?.toInstant()?.formatShort(view.context)
+                    ?: ""
         }
     }
 

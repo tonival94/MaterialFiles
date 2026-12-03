@@ -533,6 +533,10 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
                 viewModel.setSortBy(By.SIZE)
                 true
             }
+            R.id.action_sort_by_deletion_date -> {
+                viewModel.setSortBy(By.DELETION_DATE)
+                true
+            }
             R.id.action_sort_by_last_modified -> {
                 viewModel.setSortBy(By.LAST_MODIFIED)
                 true
@@ -642,6 +646,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
 
     private fun onCurrentPathChanged(path: Path) {
         updatePathMenuItems()
+        updateViewSortMenuItems()
         updateOverlayToolbar()
         updateBottomToolbar()
     }
@@ -806,8 +811,12 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             By.TYPE -> menuBinding.sortByTypeItem
             By.SIZE -> menuBinding.sortBySizeItem
             By.LAST_MODIFIED -> menuBinding.sortByLastModifiedItem
+            By.DELETION_DATE -> menuBinding.sortByDeletionDateItem
         }
         checkedSortByItem.isChecked = true
+        // Deletion dates only exist in the trash.
+        menuBinding.sortByDeletionDateItem.isVisible =
+            !viewModel.isRecentFiles && viewModel.currentPath == Trash.filesDirectory
         menuBinding.sortOrderAscendingItem.isChecked = sortOptions.order == Order.ASCENDING
         menuBinding.sortDirectoriesFirstItem.isChecked = sortOptions.isDirectoriesFirst
         menuBinding.viewSortPathSpecificItem.isChecked = viewModel.isViewSortPathSpecific
@@ -2043,6 +2052,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         val sortByTypeItem: MenuItem,
         val sortBySizeItem: MenuItem,
         val sortByLastModifiedItem: MenuItem,
+        val sortByDeletionDateItem: MenuItem,
         val sortOrderAscendingItem: MenuItem,
         val sortDirectoriesFirstItem: MenuItem,
         val viewSortPathSpecificItem: MenuItem,
@@ -2067,6 +2077,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
                     menu.findItem(R.id.action_sort_by_type),
                     menu.findItem(R.id.action_sort_by_size),
                     menu.findItem(R.id.action_sort_by_last_modified),
+                    menu.findItem(R.id.action_sort_by_deletion_date),
                     menu.findItem(R.id.action_sort_order_ascending),
                     menu.findItem(R.id.action_sort_directories_first),
                     menu.findItem(R.id.action_view_sort_path_specific),

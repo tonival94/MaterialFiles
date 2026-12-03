@@ -11,6 +11,7 @@ import java8.nio.file.Path
 import me.zhanghai.android.files.file.FileItem
 import me.zhanghai.android.files.file.loadFileItem
 import me.zhanghai.android.files.provider.common.newDirectoryStream
+import me.zhanghai.android.files.trash.Trash
 import me.zhanghai.android.files.util.CloseableLiveData
 import me.zhanghai.android.files.util.Failure
 import me.zhanghai.android.files.util.Loading
@@ -51,6 +52,9 @@ class FileListLiveData(private val path: Path) : CloseableLiveData<Stateful<List
                         } catch (e: IOException) {
                             e.printStackTrace()
                         }
+                    }
+                    if (path == Trash.filesDirectory) {
+                        Trash.loadDeletionDates(fileList.map { it.path })
                     }
                     Success(fileList as List<FileItem>)
                 }
