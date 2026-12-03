@@ -500,7 +500,23 @@ class FileListAdapter(
             listOf(lastModificationTime, size).joinToString(descriptionSeparator)
         }
         val descriptionText = holder.descriptionText
-        if (isDirectory && descriptionText != null && path.isLinuxPath &&
+        if (descriptionText != null && Trash.isTrashedItem(path)) {
+            // In the trash, also show when the item will be deleted automatically.
+            val daysLeft = Trash.getDaysUntilAutomaticDeletion(path)
+            if (daysLeft != null) {
+                val context = descriptionText.context
+                val daysLeftText = if (daysLeft == 0L) {
+                    context.getString(R.string.trash_deleted_today)
+                } else {
+                    context.getQuantityString(
+                        R.plurals.trash_days_until_deletion_format, daysLeft.toInt(), daysLeft
+                    )
+                }
+                descriptionText.text = listOfNotNull(
+                    descriptionText.text?.toString()?.takeIf { it.isNotEmpty() }, daysLeftText
+                ).joinToString(context.getString(R.string.file_item_description_separator))
+            }
+        } else if (isDirectory && descriptionText != null && path.isLinuxPath &&
             Settings.FILE_LIST_SHOW_DIRECTORY_ITEM_COUNT.valueCompat) {
             bindDirectoryItemCount(descriptionText, path)
         }

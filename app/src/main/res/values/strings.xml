@@ -880,4 +880,9 @@
     <string name="settings_import_servers_error">This file isn’t a server export</string>
     <string name="trash_moved_to_trash">Moved to trash</string>
     <string name="settings_trash_title">Trash</string>
+    <plurals name="trash_days_until_deletion_format">
+        <item quantity="one">Deleted in %1$d day</item>
+        <item quantity="other">Deleted in %1$d days</item>
+    </plurals>
+    <string name="trash_deleted_today">Deleted today</string>
 </resources>
